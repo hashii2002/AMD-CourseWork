@@ -15,7 +15,7 @@ export default function TabsLayout() {
           backgroundColor: colors.bgDark,
           borderTopColor: colors.border,
           height: 64,
-          paddingTop: 6,
+          paddingTop: 0,
           paddingBottom: 8,
         },
         tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
