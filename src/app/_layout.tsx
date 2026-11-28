@@ -14,7 +14,14 @@ function RootNavigator() {
   }
 
   return (
-    <Stack>
+    <Stack
+      screenOptions={{
+        headerStyle: { backgroundColor: '#0B0B1E' },
+        headerTintColor: '#FFFFFF',
+        headerTitleStyle: { fontWeight: '700' },
+        contentStyle: { backgroundColor: '#0B0B1E' },
+      }}
+    >
       <Stack.Protected guard={!!user}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="games/memory-match" options={{ title: 'Memory Match' }} />
