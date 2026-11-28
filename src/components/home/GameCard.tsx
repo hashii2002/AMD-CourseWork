@@ -1,4 +1,6 @@
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import {
+  View, Text, TouchableOpacity, ImageBackground, ImageSourcePropType, StyleSheet,
+} from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -6,76 +8,78 @@ type Props = {
   title: string;
   description: string;
   tag: string;
-  icon: React.ComponentProps<typeof Ionicons>['name'];
-  gradient: readonly [string, string];
+  image: ImageSourcePropType;
+  accent: string; 
   onPress: () => void;
 };
 
-export default function GameCard({ title, description, tag, icon, gradient, onPress }: Props) {
+export default function GameCard({ title, description, tag, image, accent, onPress }: Props) {
   return (
-    <TouchableOpacity activeOpacity={0.9} onPress={onPress} style={styles.wrapper}>
-      <LinearGradient
-        colors={gradient}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.card}
-      >
-        <View style={styles.iconCircle}>
-          <Ionicons name={icon} size={30} color="#fff" />
-        </View>
-
-        <View style={styles.textBox}>
-          <View style={styles.tag}>
+    <TouchableOpacity
+      activeOpacity={0.92}
+      onPress={onPress}
+      style={[styles.wrapper, { shadowColor: accent }]}
+    >
+      <ImageBackground source={image} style={styles.image} resizeMode="cover">
+        <LinearGradient
+          colors={['rgba(11,11,30,0.05)', 'rgba(11,11,30,0.55)', 'rgba(11,11,30,0.95)']}
+          locations={[0, 0.5, 1]}
+          style={styles.overlay}
+        >
+          <View style={[styles.tag, { backgroundColor: accent }]}>
             <Text style={styles.tagText}>{tag}</Text>
           </View>
-          <Text style={styles.title}>{title}</Text>
-          <Text style={styles.description}>{description}</Text>
-        </View>
 
-        <View style={styles.playButton}>
-          <Ionicons name="play" size={20} color="#0B0B1E" />
-        </View>
-      </LinearGradient>
+          <View style={styles.bottomRow}>
+            <View style={styles.textBox}>
+              <Text style={styles.title}>{title}</Text>
+              <Text style={styles.description}>{description}</Text>
+            </View>
+
+            <View style={[styles.playButton, { backgroundColor: accent }]}>
+              <Ionicons name="play" size={22} color="#fff" />
+            </View>
+          </View>
+        </LinearGradient>
+      </ImageBackground>
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
   wrapper: {
-    borderRadius: 22,
-    marginBottom: 16,
-    shadowColor: '#000',
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 8,
+    borderRadius: 24,
+    marginBottom: 18,
+    shadowOpacity: 0.45,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 10,
   },
-  card: { flexDirection: 'row', alignItems: 'center', borderRadius: 22, padding: 18 },
-  iconCircle: {
-    width: 60,
-    height: 60,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255,255,255,0.22)',
-    alignItems: 'center',
-    justifyContent: 'center',
+  image: {
+    height: 190,
+    borderRadius: 24,
+    overflow: 'hidden', 
   },
-  textBox: { flex: 1, marginHorizontal: 14 },
+  overlay: {
+    flex: 1,
+    justifyContent: 'space-between',
+    padding: 16,
+  },
   tag: {
     alignSelf: 'flex-start',
-    backgroundColor: 'rgba(0,0,0,0.25)',
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    marginBottom: 6,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
   },
-  tagText: { color: '#fff', fontSize: 11, fontWeight: '700', letterSpacing: 0.5 },
-  title: { color: '#fff', fontSize: 19, fontWeight: '800' },
-  description: { color: 'rgba(255,255,255,0.85)', fontSize: 13, marginTop: 2 },
+  tagText: { color: '#fff', fontSize: 11, fontWeight: '800', letterSpacing: 1 },
+  bottomRow: { flexDirection: 'row', alignItems: 'flex-end' },
+  textBox: { flex: 1, marginRight: 12 },
+  title: { color: '#fff', fontSize: 22, fontWeight: '900' },
+  description: { color: 'rgba(255,255,255,0.8)', fontSize: 13, marginTop: 3 },
   playButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: '#fff',
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },

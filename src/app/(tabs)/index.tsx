@@ -62,16 +62,16 @@ export default function HomeScreen() {
           title="Memory Match"
           description="Flip cards and find all the pairs"
           tag="MEMORY"
-          icon="grid"
-          gradient={['#7C5CFF', '#B14DFF']}
+          image={require('../../../assets/images/games/memory-match.png')}
+          accent="#7C5CFF"
           onPress={() => router.push('/games/memory-match')}
         />
         <GameCard
           title="Number Challenge"
           description="Find the missing number in the sequence"
           tag="LOGIC"
-          icon="calculator"
-          gradient={['#00B8D9', '#2F6BFF']}
+          image={require('../../../assets/images/games/number-challenge.png')}
+          accent="#00B8D9"
           onPress={() => router.push('/games/number-challenge')}
         />
       </ScrollView>
