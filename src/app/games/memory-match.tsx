@@ -1,53 +1,131 @@
-import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
+import { useEffect, useMemo } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, useWindowDimensions } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { useMemoryGame, useMemoryGameActions } from '../../context/MemoryGameContext';
-import { formatTime } from '../../utils/memoryMatch';
+import { DIFFICULTY_CONFIG, getNextDifficulty } from '../../utils/memoryMatch';
+import { GameTheme } from '../../constants/gameTheme';
+import MemoryCard from '../../components/memory/MemoryCard';
+import GameHeader from '../../components/memory/GameHeader';
+import DifficultySelect from '../../components/memory/DifficultySelect';
+import ResultModal from '../../components/memory/ResultModal';
+
+const { colors } = GameTheme;
+
+const SCREEN_PADDING = 20;
+const CARD_MARGIN = 5;
+const MAX_CARD_SIZE = 110;
 
 export default function MemoryMatchScreen() {
+  const router = useRouter();
+  const { width } = useWindowDimensions();
   const game = useMemoryGame();
   const { startGame, flipCard, resetGame } = useMemoryGameActions();
 
+  useEffect(() => {
+    return () => resetGame();
+  }, [resetGame]);
+
+  const config = DIFFICULTY_CONFIG[game.difficulty];
+  const nextDifficulty = getNextDifficulty(game.difficulty);
+
+  const cardSize = Math.min(
+    MAX_CARD_SIZE,
+    Math.floor((width - SCREEN_PADDING * 2) / config.columns) - CARD_MARGIN * 2
+  );
+
+  const gridWidth = config.columns * (cardSize + CARD_MARGIN * 2);
+
+  const pairsFound = useMemo(
+    () => game.cards.filter((card) => card.isMatched).length / 2,
+    [game.cards]
+  );
+
+  const handleHome = () => {
+    resetGame();
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/');
+    }
+  };
+
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.info}>Status: {game.status}</Text>
-      <Text style={styles.info}>Moves: {game.moves}</Text>
-      <Text style={styles.info}>Time: {formatTime(game.seconds)}</Text>
-      <Text style={styles.info}>Score: {game.score}</Text>
+    <LinearGradient colors={[colors.bgDark, colors.bgMid, colors.bgDark]} style={styles.flex}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        {game.status === 'idle' ? (
+          <DifficultySelect onSelect={startGame} />
+        ) : (
+          <>
+            <GameHeader
+              moves={game.moves}
+              seconds={game.seconds}
+              pairsFound={pairsFound}
+              totalPairs={config.pairs}
+              levelLabel={config.label}
+            />
 
-      <View style={styles.row}>
-        <TouchableOpacity style={styles.button} onPress={() => startGame('easy')}>
-          <Text style={styles.buttonText}>Start Easy</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.button} onPress={resetGame}>
-          <Text style={styles.buttonText}>Reset</Text>
-        </TouchableOpacity>
-      </View>
+            <View style={[styles.grid, { width: gridWidth }]}>
+              {game.cards.map((card) => (
+                <MemoryCard
+                  key={card.id}
+                  id={card.id}
+                  symbol={card.symbol}
+                  faceUp={card.isFlipped || card.isMatched}
+                  matched={card.isMatched}
+                  size={cardSize}
+                  onPress={flipCard}
+                />
+              ))}
+            </View>
 
-      <View style={styles.grid}>
-        {game.cards.map((card) => (
-          <TouchableOpacity
-            key={card.id}
-            style={[styles.card, card.isMatched && styles.cardMatched]}
-            onPress={() => flipCard(card.id)}
-          >
-            <Text style={styles.cardText}>{card.isFlipped || card.isMatched ? card.symbol : '?'}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-    </ScrollView>
+            <View style={styles.actions}>
+              <TouchableOpacity style={styles.actionButton} onPress={() => startGame(game.difficulty)}>
+                <Ionicons name="refresh" size={18} color={colors.text} />
+                <Text style={styles.actionText}>Restart</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.actionButton} onPress={resetGame}>
+                <Ionicons name="list" size={18} color={colors.text} />
+                <Text style={styles.actionText}>Change level</Text>
+              </TouchableOpacity>
+            </View>
+          </>
+        )}
+      </ScrollView>
+
+      <ResultModal
+        visible={game.status === 'finished'}
+        score={game.score}
+        moves={game.moves}
+        seconds={game.seconds}
+        hasNext={nextDifficulty !== null}
+        onNext={() => nextDifficulty && startGame(nextDifficulty)}
+        onRetry={() => startGame(game.difficulty)}
+        onHome={handleHome}
+      />
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 20 },
-  info: { color: '#fff', fontSize: 18, marginBottom: 6 },
-  row: { flexDirection: 'row', marginVertical: 16 },
-  button: { backgroundColor: '#7C5CFF', paddingVertical: 10, paddingHorizontal: 18, borderRadius: 10, marginRight: 10 },
-  buttonText: { color: '#fff', fontWeight: '700' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  card: {
-    width: 70, height: 70, margin: 6, borderRadius: 12,
-    backgroundColor: '#2A2160', alignItems: 'center', justifyContent: 'center',
+  flex: { flex: 1 },
+  content: { flexGrow: 1, justifyContent: 'center', padding: SCREEN_PADDING },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignSelf: 'center',
+    marginTop: 20,
   },
-  cardMatched: { backgroundColor: '#1F7A4D' },
-  cardText: { fontSize: 30, color: '#fff' },
+  actions: { flexDirection: 'row', justifyContent: 'center', gap: 12, marginTop: 20 },
+  actionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    borderRadius: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+  },
+  actionText: { color: colors.text, fontWeight: '700', marginLeft: 6 },
 });

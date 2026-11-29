@@ -57,3 +57,9 @@ export function formatTime(totalSeconds: number): string {
   const seconds = totalSeconds % 60;
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
+
+export function getNextDifficulty(current: Difficulty): Difficulty | null {
+  const order: Difficulty[] = ['easy', 'medium', 'hard'];
+  const index = order.indexOf(current);
+  return index >= 0 && index < order.length - 1 ? order[index + 1] : null;
+}
