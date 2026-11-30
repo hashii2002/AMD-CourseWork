@@ -6,6 +6,7 @@ import { Difficulty } from '../../types/memoryMatch';
 import { GameId } from '../../types/score';
 import { formatPlayedAt } from '../../utils/date';
 import { DIFFICULTY_CONFIG, formatTime } from '../../utils/memoryMatch';
+import { formatEffort } from '../../utils/scoreText';
 
 const { colors } = GameTheme;
 
@@ -45,7 +46,7 @@ function HistoryRowBase({ game, difficulty, score, moves, seconds, playedAt }: P
           </View>
         </View>
         <Text style={styles.details}>
-          {moves} moves · {formatTime(seconds)}
+          {formatEffort(game, moves)} · {formatTime(seconds)}
         </Text>
         <Text style={styles.date}>{formatPlayedAt(playedAt)}</Text>
       </View>

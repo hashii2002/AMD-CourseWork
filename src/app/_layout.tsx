@@ -3,6 +3,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import { MemoryGameProvider } from '../context/MemoryGameContext';
 import { ScoresProvider } from '../context/ScoresContext';
+import { NumberGameProvider } from '../context/NumberGameContext';
 
 function RootNavigator() {
   const { user, loading } = useAuth();
@@ -42,7 +43,9 @@ export default function RootLayout() {
     <AuthProvider>
       <ScoresProvider>
         <MemoryGameProvider>
-          <RootNavigator />
+          <NumberGameProvider>
+            <RootNavigator />
+          </NumberGameProvider>
         </MemoryGameProvider>
       </ScoresProvider>
     </AuthProvider>

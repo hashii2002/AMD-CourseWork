@@ -2,6 +2,8 @@ import { memo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { GameTheme } from '../../constants/gameTheme';
 import { formatTime } from '../../utils/memoryMatch';
+import { GameId } from '../../types/score';
+import { formatEffort } from '../../utils/scoreText';
 
 const { colors } = GameTheme;
 
@@ -15,9 +17,10 @@ type Props = {
   moves: number;
   seconds: number;
   isMe: boolean;
+  game: GameId;
 };
 
-function LeaderboardRowBase({ rank, name, score, moves, seconds, isMe }: Props) {
+function LeaderboardRowBase({ rank, name, score, moves, seconds, isMe, game }: Props) {
   const topThree = rank <= 3;
   const borderColor = topThree ? RANK_COLORS[rank - 1] : isMe ? colors.accent : colors.border;
 
@@ -43,7 +46,7 @@ function LeaderboardRowBase({ rank, name, score, moves, seconds, isMe }: Props) 
           ) : null}
         </View>
         <Text style={styles.details}>
-          {moves} moves · {formatTime(seconds)}
+          {formatEffort(game, moves)} · {formatTime(seconds)}
         </Text>
       </View>
 
