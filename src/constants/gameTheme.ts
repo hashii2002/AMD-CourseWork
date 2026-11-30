@@ -12,3 +12,9 @@ export const GameTheme = {
     danger: '#FF5C7A',
   },
 };
+
+export const DifficultyColors = {
+  easy: '#2ED573',
+  medium: '#FFA502',
+  hard: '#FF4757',
+} as const;

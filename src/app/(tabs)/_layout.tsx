@@ -35,6 +35,15 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size }) => <Ionicons name="trophy" color={color as string} size={size} />,
         }}
       />
+
+      <Tabs.Screen
+        name="history"
+        options={{
+          title: 'History',
+          tabBarIcon: ({ color, size }) => <Ionicons name="time" color={color as string} size={size} />,
+        }}
+      />
+
       <Tabs.Screen
         name="profile"
         options={{
