@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /scores/{scoreId} {
+      // Any logged-in player can read scores (needed for the leaderboard)
+      allow read: if request.auth != null;
+
+      // A player can only create scores for themselves
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.score is int
+        && request.resource.data.score >= 0
+        && request.resource.data.game in ['memory-match', 'number-challenge']
+        && request.resource.data.difficulty in ['easy', 'medium', 'hard'];
+
+      // Scores can't be edited; only the owner can delete
+      allow update: if false;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+  }
+}
