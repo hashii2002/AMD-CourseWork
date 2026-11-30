@@ -5,11 +5,16 @@ import GameButton from '../auth/GameButton';
 
 const { colors } = GameTheme;
 
+export type Outcome = 'won' | 'time' | 'lives';
+
 type Props = {
   visible: boolean;
+  outcome: Outcome;
   score: number;
   moves: number;
   seconds: number;
+  pairsFound: number;
+  totalPairs: number;
   hasNext: boolean;
   onNext: () => void;
   onRetry: () => void;
@@ -25,27 +30,57 @@ function ResultStat({ label, value }: { label: string; value: string }) {
   );
 }
 
+function getContent(outcome: Outcome, hasNext: boolean) {
+  switch (outcome) {
+    case 'won':
+      return hasNext
+        ? { emoji: '🎉', title: 'Level Complete!' }
+        : { emoji: '🏆', title: 'You Mastered It!' };
+    case 'time':
+      return { emoji: '⏰', title: "Time's Up!" };
+    case 'lives':
+      return { emoji: '💔', title: 'Out of Lives!' };
+  }
+}
+
 export default function ResultModal({
-  visible, score, moves, seconds, hasNext, onNext, onRetry, onHome,
+  visible, outcome, score, moves, seconds, pairsFound, totalPairs,
+  hasNext, onNext, onRetry, onHome,
 }: Props) {
+  const won = outcome === 'won';
+  const { emoji, title } = getContent(outcome, hasNext);
+
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onHome}>
       <View style={styles.overlay}>
         <View style={styles.card}>
-          <Text style={styles.emoji}>{hasNext ? '🎉' : '🏆'}</Text>
-          <Text style={styles.title}>{hasNext ? 'Level Complete!' : 'You Mastered It!'}</Text>
+          <Text style={styles.emoji}>{emoji}</Text>
+          <Text style={styles.title}>{title}</Text>
+          {!won ? (
+            <Text style={styles.subtitle}>
+              You found {pairsFound} of {totalPairs} pairs. Give it another go!
+            </Text>
+          ) : null}
 
           <View style={styles.statsRow}>
-            <ResultStat label="Score" value={String(score)} />
+            {won ? (
+              <ResultStat label="Score" value={String(score)} />
+            ) : (
+              <ResultStat label="Pairs" value={`${pairsFound}/${totalPairs}`} />
+            )}
             <ResultStat label="Moves" value={String(moves)} />
             <ResultStat label="Time" value={formatTime(seconds)} />
           </View>
 
-          {hasNext ? <GameButton title="NEXT LEVEL" onPress={onNext} /> : null}
+          {won && hasNext ? <GameButton title="NEXT LEVEL" onPress={onNext} /> : null}
+          {!won ? <GameButton title="TRY AGAIN" onPress={onRetry} /> : null}
 
-          <TouchableOpacity style={styles.secondary} onPress={onRetry} activeOpacity={0.85}>
-            <Text style={styles.secondaryText}>Play again</Text>
-          </TouchableOpacity>
+          {won ? (
+            <TouchableOpacity style={styles.secondary} onPress={onRetry} activeOpacity={0.85}>
+              <Text style={styles.secondaryText}>Play again</Text>
+            </TouchableOpacity>
+          ) : null}
+
           <TouchableOpacity onPress={onHome} style={styles.homeLink}>
             <Text style={styles.homeText}>Back to home</Text>
           </TouchableOpacity>
@@ -68,10 +103,10 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 28,
     padding: 24,
-    alignItems: 'stretch',
   },
   emoji: { fontSize: 56, textAlign: 'center' },
   title: { color: colors.text, fontSize: 26, fontWeight: '900', textAlign: 'center', marginTop: 8 },
+  subtitle: { color: colors.textMuted, fontSize: 14, textAlign: 'center', marginTop: 6 },
   statsRow: { flexDirection: 'row', marginVertical: 22, gap: 10 },
   stat: {
     flex: 1,

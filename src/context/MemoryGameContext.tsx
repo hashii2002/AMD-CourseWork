@@ -1,6 +1,6 @@
-import React, {createContext, useCallback, useContext, useEffect, useMemo, useReducer,} from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer} from 'react';
 import { Difficulty, MemoryGameState } from '../types/memoryMatch';
-import { createDeck, isMatch } from '../utils/memoryMatch';
+import { DIFFICULTY_CONFIG, createDeck, isMatch } from '../utils/memoryMatch';
 import { initialMemoryGameState, memoryGameReducer } from './memoryGameReducer';
 
 type MemoryGameActions = {
@@ -19,14 +19,22 @@ export function MemoryGameProvider({ children }: { children: React.ReactNode }) 
   const [state, dispatch] = useReducer(memoryGameReducer, initialMemoryGameState);
 
   useEffect(() => {
+    if (state.status !== 'previewing') return;
+
+    const { previewSeconds } = DIFFICULTY_CONFIG[state.difficulty];
+    const timeoutId = setTimeout(() => dispatch({ type: 'END_PREVIEW' }), previewSeconds * 1000);
+    return () => clearTimeout(timeoutId);
+  }, [state.status, state.difficulty]);
+
+  useEffect(() => {
     if (state.status !== 'playing') return;
 
     const intervalId = setInterval(() => dispatch({ type: 'TICK' }), 1000);
-    return () => clearInterval(intervalId); 
+    return () => clearInterval(intervalId);
   }, [state.status]);
 
   useEffect(() => {
-    if (state.flippedIds.length !== 2) return;
+    if (state.status !== 'playing' || state.flippedIds.length !== 2) return;
 
     const [first, second] = state.flippedIds.map((id) =>
       state.cards.find((card) => card.id === id)
@@ -38,7 +46,7 @@ export function MemoryGameProvider({ children }: { children: React.ReactNode }) 
       matched ? MATCH_DELAY_MS : MISMATCH_DELAY_MS
     );
     return () => clearTimeout(timeoutId);
-  }, [state.flippedIds, state.cards]);
+  }, [state.status, state.flippedIds, state.cards]);
 
   const startGame = useCallback((difficulty: Difficulty) => {
     dispatch({ type: 'START', difficulty, cards: createDeck(difficulty) });

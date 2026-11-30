@@ -3,7 +3,7 @@ export type Difficulty = 'easy' | 'medium' | 'hard';
 export type Card = {
   id: number;      
   pairId: number; 
-  symbol: string; 
+  symbol: string;   
   isFlipped: boolean;
   isMatched: boolean;
 };
@@ -13,6 +13,9 @@ export type DifficultyConfig = {
   pairs: number;
   columns: number;
   multiplier: number;
+  previewSeconds: number;   
+  timeLimit: number | null;   
+  maxMistakes: number | null; 
 };
 
 export type ScoreInput = {
@@ -21,7 +24,9 @@ export type ScoreInput = {
   difficulty: Difficulty;
 };
 
-export type GameStatus = 'idle' | 'playing' | 'finished';
+export type GameStatus = 'idle' | 'previewing' | 'playing' | 'finished' | 'failed';
+
+export type FailReason = 'time' | 'lives';
 
 export type MemoryGameState = {
   status: GameStatus;
@@ -29,6 +34,8 @@ export type MemoryGameState = {
   cards: Card[];
   flippedIds: number[]; 
   moves: number;
+  mistakes: number; 
   seconds: number;
   score: number;
+  failReason: FailReason | null;
 };

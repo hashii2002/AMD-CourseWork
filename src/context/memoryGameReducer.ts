@@ -1,8 +1,9 @@
 import { Card, Difficulty, MemoryGameState } from '../types/memoryMatch';
-import { allMatched, calculateScore, isMatch } from '../utils/memoryMatch';
+import { DIFFICULTY_CONFIG, allMatched, calculateScore, isMatch } from '../utils/memoryMatch';
 
 export type MemoryGameAction =
   | { type: 'START'; difficulty: Difficulty; cards: Card[] }
+  | { type: 'END_PREVIEW' }
   | { type: 'FLIP_CARD'; cardId: number }
   | { type: 'RESOLVE_FLIPPED' }
   | { type: 'TICK' }
@@ -14,8 +15,10 @@ export const initialMemoryGameState: MemoryGameState = {
   cards: [],
   flippedIds: [],
   moves: 0,
+  mistakes: 0,
   seconds: 0,
   score: 0,
+  failReason: null,
 };
 
 export function memoryGameReducer(
@@ -23,16 +26,26 @@ export function memoryGameReducer(
   action: MemoryGameAction
 ): MemoryGameState {
   switch (action.type) {
-    case 'START':
+    case 'START': {
+      const showPreview = DIFFICULTY_CONFIG[action.difficulty].previewSeconds > 0;
       return {
         ...initialMemoryGameState,
-        status: 'playing',
+        status: showPreview ? 'previewing' : 'playing',
         difficulty: action.difficulty,
-        cards: action.cards,
+        cards: action.cards.map((card) => ({ ...card, isFlipped: showPreview })),
       };
+    }
+
+    case 'END_PREVIEW': {
+      if (state.status !== 'previewing') return state;
+      return {
+        ...state,
+        status: 'playing',
+        cards: state.cards.map((card) => ({ ...card, isFlipped: false })),
+      };
+    }
 
     case 'FLIP_CARD': {
-
       if (state.status !== 'playing' || state.flippedIds.length >= 2) return state;
 
       const target = state.cards.find((card) => card.id === action.cardId);
@@ -46,13 +59,12 @@ export function memoryGameReducer(
           card.id === target.id ? { ...card, isFlipped: true } : card
         ),
         flippedIds,
-
         moves: flippedIds.length === 2 ? state.moves + 1 : state.moves,
       };
     }
 
     case 'RESOLVE_FLIPPED': {
-      if (state.flippedIds.length !== 2) return state;
+      if (state.status !== 'playing' || state.flippedIds.length !== 2) return state;
 
       const [firstId, secondId] = state.flippedIds;
       const first = state.cards.find((card) => card.id === firstId);
@@ -68,25 +80,43 @@ export function memoryGameReducer(
           : card
       );
 
-      const finished = allMatched(cards);
+      const mistakes = matched ? state.mistakes : state.mistakes + 1;
+      const { maxMistakes } = DIFFICULTY_CONFIG[state.difficulty];
+      const outOfLives = maxMistakes !== null && mistakes >= maxMistakes;
 
-      return {
-        ...state,
-        cards,
-        flippedIds: [],
-        status: finished ? 'finished' : state.status,
-        score: finished
-          ? calculateScore({
-              moves: state.moves,
-              seconds: state.seconds,
-              difficulty: state.difficulty,
-            })
-          : state.score,
-      };
+      if (allMatched(cards)) {
+        return {
+          ...state,
+          cards,
+          flippedIds: [],
+          mistakes,
+          status: 'finished',
+          score: calculateScore({
+            moves: state.moves,
+            seconds: state.seconds,
+            difficulty: state.difficulty,
+          }),
+        };
+      }
+
+      if (outOfLives) {
+        return { ...state, cards, flippedIds: [], mistakes, status: 'failed', failReason: 'lives' };
+      }
+
+      return { ...state, cards, flippedIds: [], mistakes };
     }
 
-    case 'TICK':
-      return state.status === 'playing' ? { ...state, seconds: state.seconds + 1 } : state;
+    case 'TICK': {
+      if (state.status !== 'playing') return state;
+
+      const seconds = state.seconds + 1;
+      const { timeLimit } = DIFFICULTY_CONFIG[state.difficulty];
+
+      if (timeLimit !== null && seconds >= timeLimit) {
+        return { ...state, seconds, status: 'failed', failReason: 'time' };
+      }
+      return { ...state, seconds };
+    }
 
     case 'RESET':
       return initialMemoryGameState;

@@ -1,9 +1,18 @@
 import { Card, Difficulty, DifficultyConfig, ScoreInput } from '../types/memoryMatch';
 
 export const DIFFICULTY_CONFIG: Record<Difficulty, DifficultyConfig> = {
-  easy: { label: 'Easy', pairs: 6, columns: 3, multiplier: 1 },
-  medium: { label: 'Medium', pairs: 8, columns: 4, multiplier: 1.5 },
-  hard: { label: 'Hard', pairs: 10, columns: 4, multiplier: 2 },
+  easy: {
+    label: 'Easy', pairs: 6, columns: 3, multiplier: 1,
+    previewSeconds: 0, timeLimit: null, maxMistakes: null,
+  },
+  medium: {
+    label: 'Medium', pairs: 8, columns: 4, multiplier: 1.5,
+    previewSeconds: 3, timeLimit: null, maxMistakes: 10,
+  },
+  hard: {
+    label: 'Hard', pairs: 10, columns: 4, multiplier: 2,
+    previewSeconds: 3, timeLimit: 30, maxMistakes: null,
+  },
 };
 
 const SYMBOLS = ['🍎', '🚀', '🎧', '⚡', '🌙', '🔥', '🎲', '🧩', '🐱', '🌈', '💎', '🎯'];

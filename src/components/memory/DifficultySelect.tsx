@@ -10,14 +10,25 @@ type Option = {
   key: Difficulty;
   icon: React.ComponentProps<typeof Ionicons>['name'];
   color: string;
-  hint: string;
 };
 
 const OPTIONS: Option[] = [
-  { key: 'easy', icon: 'leaf', color: '#2ED573', hint: '6 pairs · relaxed' },
-  { key: 'medium', icon: 'flash', color: '#FFA502', hint: '8 pairs · score x1.5' },
-  { key: 'hard', icon: 'flame', color: '#FF4757', hint: '10 pairs · score x2' },
+  { key: 'easy', icon: 'leaf', color: '#2ED573' },
+  { key: 'medium', icon: 'flash', color: '#FFA502' },
+  { key: 'hard', icon: 'flame', color: '#FF4757' },
 ];
+
+function buildHint(difficulty: Difficulty): string {
+  const config = DIFFICULTY_CONFIG[difficulty];
+  const parts = [`${config.pairs} pairs`];
+
+  if (config.previewSeconds > 0) parts.push(`${config.previewSeconds}s preview`);
+  if (config.maxMistakes !== null) parts.push(`${config.maxMistakes} lives`);
+  if (config.timeLimit !== null) parts.push(`${config.timeLimit}s limit`);
+  if (parts.length === 1) parts.push('relaxed');
+
+  return parts.join(' · ');
+}
 
 type Props = { onSelect: (difficulty: Difficulty) => void };
 
@@ -39,7 +50,7 @@ export default function DifficultySelect({ onSelect }: Props) {
           </View>
           <View style={styles.textBox}>
             <Text style={styles.cardTitle}>{DIFFICULTY_CONFIG[option.key].label}</Text>
-            <Text style={styles.cardHint}>{option.hint}</Text>
+            <Text style={styles.cardHint}>{buildHint(option.key)}</Text>
           </View>
           <Ionicons name="chevron-forward" size={22} color={colors.textMuted} />
         </TouchableOpacity>

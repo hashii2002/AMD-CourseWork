@@ -9,7 +9,8 @@ import { GameTheme } from '../../constants/gameTheme';
 import MemoryCard from '../../components/memory/MemoryCard';
 import GameHeader from '../../components/memory/GameHeader';
 import DifficultySelect from '../../components/memory/DifficultySelect';
-import ResultModal from '../../components/memory/ResultModal';
+import PreviewBanner from '../../components/memory/PreviewBanner';
+import ResultModal, { Outcome } from '../../components/memory/ResultModal';
 
 const { colors } = GameTheme;
 
@@ -23,6 +24,7 @@ export default function MemoryMatchScreen() {
   const game = useMemoryGame();
   const { startGame, flipCard, resetGame } = useMemoryGameActions();
 
+  // Screen එකෙන් යද්දී game එක reset කරනවා (timers නවත්තන්න)
   useEffect(() => {
     return () => resetGame();
   }, [resetGame]);
@@ -34,13 +36,15 @@ export default function MemoryMatchScreen() {
     MAX_CARD_SIZE,
     Math.floor((width - SCREEN_PADDING * 2) / config.columns) - CARD_MARGIN * 2
   );
-
   const gridWidth = config.columns * (cardSize + CARD_MARGIN * 2);
 
   const pairsFound = useMemo(
     () => game.cards.filter((card) => card.isMatched).length / 2,
     [game.cards]
   );
+
+  const isOver = game.status === 'finished' || game.status === 'failed';
+  const outcome: Outcome = game.status === 'finished' ? 'won' : game.failReason ?? 'time';
 
   const handleHome = () => {
     resetGame();
@@ -64,7 +68,14 @@ export default function MemoryMatchScreen() {
               pairsFound={pairsFound}
               totalPairs={config.pairs}
               levelLabel={config.label}
+              timeLimit={config.timeLimit}
+              mistakes={game.mistakes}
+              maxMistakes={config.maxMistakes}
             />
+
+            {game.status === 'previewing' ? (
+              <PreviewBanner seconds={config.previewSeconds} />
+            ) : null}
 
             <View style={[styles.grid, { width: gridWidth }]}>
               {game.cards.map((card) => (
@@ -80,25 +91,30 @@ export default function MemoryMatchScreen() {
               ))}
             </View>
 
-            <View style={styles.actions}>
-              <TouchableOpacity style={styles.actionButton} onPress={() => startGame(game.difficulty)}>
-                <Ionicons name="refresh" size={18} color={colors.text} />
-                <Text style={styles.actionText}>Restart</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.actionButton} onPress={resetGame}>
-                <Ionicons name="list" size={18} color={colors.text} />
-                <Text style={styles.actionText}>Change level</Text>
-              </TouchableOpacity>
-            </View>
+            {game.status !== 'previewing' ? (
+              <View style={styles.actions}>
+                <TouchableOpacity style={styles.actionButton} onPress={() => startGame(game.difficulty)}>
+                  <Ionicons name="refresh" size={18} color={colors.text} />
+                  <Text style={styles.actionText}>Restart</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.actionButton} onPress={resetGame}>
+                  <Ionicons name="list" size={18} color={colors.text} />
+                  <Text style={styles.actionText}>Change level</Text>
+                </TouchableOpacity>
+              </View>
+            ) : null}
           </>
         )}
       </ScrollView>
 
       <ResultModal
-        visible={game.status === 'finished'}
+        visible={isOver}
+        outcome={outcome}
         score={game.score}
         moves={game.moves}
         seconds={game.seconds}
+        pairsFound={pairsFound}
+        totalPairs={config.pairs}
         hasNext={nextDifficulty !== null}
         onNext={() => nextDifficulty && startGame(nextDifficulty)}
         onRetry={() => startGame(game.difficulty)}
