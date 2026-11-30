@@ -4,6 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemoryGame, useMemoryGameActions } from '../../context/MemoryGameContext';
+import { useScores } from '../../context/ScoresContext';
 import { DIFFICULTY_CONFIG, getNextDifficulty } from '../../utils/memoryMatch';
 import { GameTheme } from '../../constants/gameTheme';
 import MemoryCard from '../../components/memory/MemoryCard';
@@ -23,11 +24,26 @@ export default function MemoryMatchScreen() {
   const { width } = useWindowDimensions();
   const game = useMemoryGame();
   const { startGame, flipCard, resetGame } = useMemoryGameActions();
+  const { saveScore, retrySave, resetSaveState, saveState, saveError } = useScores();
 
-  // Screen එකෙන් යද්දී game එක reset කරනවා (timers නවත්තන්න)
   useEffect(() => {
     return () => resetGame();
   }, [resetGame]);
+
+  useEffect(() => {
+    if (game.status === 'finished') {
+      saveScore({
+        game: 'memory-match',
+        difficulty: game.difficulty,
+        score: game.score,
+        moves: game.moves,
+        seconds: game.seconds,
+      });
+    } else {
+      resetSaveState();
+    }
+   
+  }, [game.status]);
 
   const config = DIFFICULTY_CONFIG[game.difficulty];
   const nextDifficulty = getNextDifficulty(game.difficulty);
@@ -116,6 +132,9 @@ export default function MemoryMatchScreen() {
         pairsFound={pairsFound}
         totalPairs={config.pairs}
         hasNext={nextDifficulty !== null}
+        saveState={saveState}
+        saveError={saveError}
+        onRetrySave={retrySave}
         onNext={() => nextDifficulty && startGame(nextDifficulty)}
         onRetry={() => startGame(game.difficulty)}
         onHome={handleHome}

@@ -2,6 +2,8 @@ import { Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { GameTheme } from '../../constants/gameTheme';
 import { formatTime } from '../../utils/memoryMatch';
 import GameButton from '../auth/GameButton';
+import SaveStatus from '../common/SaveStatus';
+import { SaveState } from '../../types/score';
 
 const { colors } = GameTheme;
 
@@ -19,6 +21,9 @@ type Props = {
   onNext: () => void;
   onRetry: () => void;
   onHome: () => void;
+  saveState: SaveState;
+  saveError: string;
+  onRetrySave: () => void;
 };
 
 function ResultStat({ label, value }: { label: string; value: string }) {
@@ -45,7 +50,7 @@ function getContent(outcome: Outcome, hasNext: boolean) {
 
 export default function ResultModal({
   visible, outcome, score, moves, seconds, pairsFound, totalPairs,
-  hasNext, onNext, onRetry, onHome,
+  hasNext,  saveState, saveError, onRetrySave, onNext, onRetry, onHome,
 }: Props) {
   const won = outcome === 'won';
   const { emoji, title } = getContent(outcome, hasNext);
@@ -71,7 +76,8 @@ export default function ResultModal({
             <ResultStat label="Moves" value={String(moves)} />
             <ResultStat label="Time" value={formatTime(seconds)} />
           </View>
-
+          
+          {won ? <SaveStatus state={saveState} error={saveError} onRetry={onRetrySave} /> : null}
           {won && hasNext ? <GameButton title="NEXT LEVEL" onPress={onNext} /> : null}
           {!won ? <GameButton title="TRY AGAIN" onPress={onRetry} /> : null}
 

@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import { ActivityIndicator, View } from 'react-native';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import { MemoryGameProvider } from '../context/MemoryGameContext';
+import { ScoresProvider } from '../context/ScoresContext';
 
 function RootNavigator() {
   const { user, loading } = useAuth();
@@ -39,9 +40,11 @@ function RootNavigator() {
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <MemoryGameProvider>
-        <RootNavigator />
-      </MemoryGameProvider>
+      <ScoresProvider>
+        <MemoryGameProvider>
+          <RootNavigator />
+        </MemoryGameProvider>
+      </ScoresProvider>
     </AuthProvider>
   );
 }

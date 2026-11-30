@@ -1,8 +1,10 @@
-import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, RefreshControl, TouchableOpacity,} from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
+import { useScores } from '../../context/ScoresContext';
 import { GameTheme } from '../../constants/gameTheme';
 import StatCard from '../../components/home/StatCard';
 import GameCard from '../../components/home/GameCard';
@@ -20,6 +22,7 @@ export default function HomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
+  const { stats, loading, loadError, refresh } = useScores();
 
   const firstName = user?.displayName?.split(' ')[0] ?? 'Player';
   const initial = firstName.charAt(0).toUpperCase();
@@ -29,6 +32,9 @@ export default function HomeScreen() {
       <ScrollView
         contentContainerStyle={[styles.content, { paddingTop: insets.top + 16 }]}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={loading} onRefresh={refresh} tintColor={colors.accent} />
+        }
       >
         {/* Header */}
         <View style={styles.header}>
@@ -46,13 +52,24 @@ export default function HomeScreen() {
           </LinearGradient>
         </View>
 
+        {/* Load error banner */}
+        {loadError ? (
+          <View style={styles.errorBox}>
+            <Ionicons name="cloud-offline" size={18} color={colors.danger} />
+            <Text style={styles.errorText}>{loadError}</Text>
+            <TouchableOpacity onPress={refresh}>
+              <Text style={styles.retryText}>Retry</Text>
+            </TouchableOpacity>
+          </View>
+        ) : null}
+
         {/* Stats */}
         <View style={styles.statsRow}>
-          <StatCard icon="trophy" label="Best score" value={0} iconColor="#FFC93C" />
+          <StatCard icon="trophy" label="Best score" value={stats.bestScore} iconColor="#FFC93C" />
           <View style={styles.gap} />
-          <StatCard icon="game-controller" label="Games" value={0} iconColor={colors.accent} />
+          <StatCard icon="game-controller" label="Wins" value={stats.gamesPlayed} iconColor={colors.accent} />
           <View style={styles.gap} />
-          <StatCard icon="flame" label="Streak" value={0} iconColor="#FF7A45" />
+          <StatCard icon="flame" label="Day streak" value={stats.streak} iconColor="#FF7A45" />
         </View>
 
         {/* Games */}
@@ -98,6 +115,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarText: { fontSize: 22, fontWeight: '900', color: '#fff' },
+  errorBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,92,122,0.12)',
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 16,
+    gap: 8,
+  },
+  errorText: { color: colors.danger, flex: 1, fontSize: 13 },
+  retryText: { color: colors.accent, fontWeight: '800' },
   statsRow: { flexDirection: 'row', marginBottom: 28 },
   gap: { width: 10 },
   sectionTitle: { fontSize: 18, fontWeight: '800', color: colors.text, marginBottom: 14 },
