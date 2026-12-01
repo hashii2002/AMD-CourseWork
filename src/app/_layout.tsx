@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from '../context/AuthContext';
 import { MemoryGameProvider } from '../context/MemoryGameContext';
 import { ScoresProvider } from '../context/ScoresContext';
 import { NumberGameProvider } from '../context/NumberGameContext';
+import { SettingsProvider } from '../context/SettingsContext';
 
 function RootNavigator() {
   const { user, loading } = useAuth();
@@ -40,14 +41,16 @@ function RootNavigator() {
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <ScoresProvider>
-        <MemoryGameProvider>
-          <NumberGameProvider>
-            <RootNavigator />
-          </NumberGameProvider>
-        </MemoryGameProvider>
-      </ScoresProvider>
-    </AuthProvider>
+    <SettingsProvider>
+      <AuthProvider>
+        <ScoresProvider>
+          <MemoryGameProvider>
+            <NumberGameProvider>
+              <RootNavigator />
+            </NumberGameProvider>
+          </MemoryGameProvider>
+        </ScoresProvider>
+      </AuthProvider>
+    </SettingsProvider>
   );
 }

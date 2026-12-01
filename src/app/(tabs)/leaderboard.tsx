@@ -44,6 +44,7 @@ export default function LeaderboardScreen() {
       <LeaderboardRow
         rank={index + 1}
         name={item.playerName}
+        game={item.game}
         score={item.score}
         moves={item.moves}
         seconds={item.seconds}
