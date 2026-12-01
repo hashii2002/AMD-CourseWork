@@ -142,6 +142,7 @@ export default function NumberChallengeScreen() {
         onNext={() => nextDifficulty && startGame(nextDifficulty)}
         onRetry={() => startGame(game.difficulty)}
         onHome={handleHome}
+        difficulty={game.difficulty}
       />
     </LinearGradient>
   );

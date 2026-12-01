@@ -165,6 +165,7 @@ export default function MemoryMatchScreen() {
         onNext={() => nextDifficulty && startGame(nextDifficulty)}
         onRetry={() => startGame(game.difficulty)}
         onHome={handleHome}
+        difficulty={game.difficulty}
       />
     </LinearGradient>
   );

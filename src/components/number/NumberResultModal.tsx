@@ -4,6 +4,8 @@ import { SaveState } from '../../types/score';
 import { formatTime } from '../../utils/memoryMatch';
 import GameButton from '../auth/GameButton';
 import SaveStatus from '../common/SaveStatus';
+import ShareButton from '../common/ShareButton';
+import { Difficulty } from '../../types/memoryMatch';
 
 const { colors } = GameTheme;
 
@@ -22,6 +24,7 @@ type Props = {
   onNext: () => void;
   onRetry: () => void;
   onHome: () => void;
+  difficulty: Difficulty;
 };
 
 function ResultStat({ label, value }: { label: string; value: string }) {
@@ -34,7 +37,7 @@ function ResultStat({ label, value }: { label: string; value: string }) {
 }
 
 export default function NumberResultModal({
-  visible, won, score, correct, total, bestStreak, seconds, hasNext,
+  visible, won, score, correct, total, bestStreak, seconds, hasNext, difficulty,
   saveState, saveError, onRetrySave, onNext, onRetry, onHome,
 }: Props) {
   const emoji = won ? (hasNext ? '🎉' : '🏆') : '💔';
@@ -72,6 +75,8 @@ export default function NumberResultModal({
               <Text style={styles.secondaryText}>Play again</Text>
             </TouchableOpacity>
           ) : null}
+
+          {won ? <ShareButton game="number-challenge" difficulty={difficulty} score={score} /> : null}
 
           <TouchableOpacity onPress={onHome} style={styles.homeLink}>
             <Text style={styles.homeText}>Back to home</Text>
