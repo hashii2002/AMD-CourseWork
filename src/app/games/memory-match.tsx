@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef} from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,6 +12,7 @@ import GameHeader from '../../components/memory/GameHeader';
 import DifficultySelect from '../../components/memory/DifficultySelect';
 import PreviewBanner from '../../components/memory/PreviewBanner';
 import ResultModal, { Outcome } from '../../components/memory/ResultModal';
+import { useHaptics } from '../../hooks/useHaptics';
 
 const { colors } = GameTheme;
 
@@ -25,6 +26,7 @@ export default function MemoryMatchScreen() {
   const game = useMemoryGame();
   const { startGame, flipCard, resetGame } = useMemoryGameActions();
   const { saveScore, retrySave, resetSaveState, saveState, saveError } = useScores();
+  const haptics = useHaptics();
 
   useEffect(() => {
     return () => resetGame();
@@ -58,6 +60,31 @@ export default function MemoryMatchScreen() {
     () => game.cards.filter((card) => card.isMatched).length / 2,
     [game.cards]
   );
+
+  // Haptic feedback
+  const previousFlipped = useRef(0);
+  const previousPairs = useRef(0);
+  const previousMistakes = useRef(0);
+
+  useEffect(() => {
+    if (game.flippedIds.length > previousFlipped.current) haptics.tap();
+    previousFlipped.current = game.flippedIds.length;
+  }, [game.flippedIds.length, haptics]);
+
+  useEffect(() => {
+    if (pairsFound > previousPairs.current && game.status === 'playing') haptics.success();
+    previousPairs.current = pairsFound;
+  }, [pairsFound, game.status, haptics]);
+
+  useEffect(() => {
+    if (game.mistakes > previousMistakes.current && game.status === 'playing') haptics.warning();
+    previousMistakes.current = game.mistakes;
+  }, [game.mistakes, game.status, haptics]);
+
+  useEffect(() => {
+    if (game.status === 'finished') haptics.success();
+    else if (game.status === 'failed') haptics.error();
+  }, [game.status, haptics]);
 
   const isOver = game.status === 'finished' || game.status === 'failed';
   const outcome: Outcome = game.status === 'finished' ? 'won' : game.failReason ?? 'time';

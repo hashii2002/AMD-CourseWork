@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import {View, Text, TouchableOpacity, StyleSheet, Alert, Modal, ScrollView,} from 'react-native';
+import {View, Text, TouchableOpacity, StyleSheet, Alert, Modal, ScrollView, Switch} from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
@@ -7,11 +7,20 @@ import { getAuthErrorMessage } from '../../utils/authErrors';
 import { GameTheme } from '../../constants/gameTheme';
 import AuthInput from '../../components/auth/AuthInput';
 import GameButton from '../../components/auth/GameButton';
+import { useSettings } from '../../context/SettingsContext';
+import { playHaptic } from '../../utils/haptics';
 
 const { colors } = GameTheme;
 
 export default function ProfileScreen() {
   const { user, logout, updateName, deleteAccount } = useAuth();
+
+  const { hapticsEnabled, setHapticsEnabled } = useSettings();
+
+  const handleToggleHaptics = (value: boolean) => {
+    setHapticsEnabled(value);
+    if (value) playHaptic('success');
+  };
 
   // Edit name state
   const [editing, setEditing] = useState(false);
@@ -118,6 +127,23 @@ export default function ProfileScreen() {
           </>
         )}
 
+        {/* Settings */}
+        <View style={styles.settingRow}>
+          <View style={styles.settingInfo}>
+            <Ionicons name="phone-portrait-outline" size={22} color={colors.accent} />
+            <View style={styles.settingText}>
+              <Text style={styles.settingTitle}>Vibration</Text>
+              <Text style={styles.settingHint}>Haptic feedback during games</Text>
+            </View>
+          </View>
+          <Switch
+            value={hapticsEnabled}
+            onValueChange={handleToggleHaptics}
+            trackColor={{ false: '#3A3A5C', true: colors.primary }}
+            thumbColor="#FFFFFF"
+          />
+        </View>
+
         {/* Actions */}
         <TouchableOpacity style={styles.logoutButton} onPress={handleLogout} activeOpacity={0.85}>
           <Ionicons name="log-out-outline" size={20} color={colors.text} />
@@ -162,7 +188,14 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  container: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
+
+  container: { 
+    flexGrow: 1, 
+    alignItems: 'center', 
+    justifyContent: 'center', 
+    padding: 24 
+  },
+
   avatar: {
     width: 110,
     height: 110,
@@ -171,9 +204,25 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 16,
   },
-  avatarText: { fontSize: 48, fontWeight: '900', color: '#fff' },
-  name: { fontSize: 26, fontWeight: '800', color: colors.text },
-  email: { fontSize: 15, color: colors.textMuted, marginTop: 4, marginBottom: 20 },
+
+  avatarText: { 
+    fontSize: 48, 
+    fontWeight: '900', 
+    color: '#fff' 
+  },
+  name: { 
+    fontSize: 26, 
+    fontWeight: '800', 
+    color: colors.text 
+  },
+
+  email: { 
+    fontSize: 15, 
+    color: colors.textMuted, 
+    marginTop: 4, 
+    marginBottom: 20 
+  },
+  
   editBox: { width: '100%', marginBottom: 12 },
   editButton: {
     flexDirection: 'row',
@@ -224,4 +273,22 @@ const styles = StyleSheet.create({
   },
   modalTitle: { fontSize: 22, fontWeight: '800', color: colors.text },
   modalText: { fontSize: 14, color: colors.textMuted, marginTop: 6, marginBottom: 18 },
+
+    settingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    width: '100%',
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 16,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    marginBottom: 16,
+  },
+  settingInfo: { flexDirection: 'row', alignItems: 'center', flex: 1 },
+  settingText: { marginLeft: 12 },
+  settingTitle: { color: colors.text, fontSize: 16, fontWeight: '700' },
+  settingHint: { color: colors.textMuted, fontSize: 12, marginTop: 2 },
 });

@@ -14,6 +14,7 @@ import SequenceView from '../../components/number/SequenceView';
 import OptionButton, { OptionState } from '../../components/number/OptionButton';
 import FeedbackBanner from '../../components/number/FeedbackBanner';
 import NumberResultModal from '../../components/number/NumberResultModal';
+import { useHaptics } from '../../hooks/useHaptics';
 
 const { colors } = GameTheme;
 
@@ -22,6 +23,7 @@ export default function NumberChallengeScreen() {
   const game = useNumberGame();
   const { startGame, answer, resetGame } = useNumberGameActions();
   const { saveScore, retrySave, resetSaveState, saveState, saveError } = useScores();
+  const haptics = useHaptics();
   
   useEffect(() => {
     return () => resetGame();
@@ -40,6 +42,18 @@ export default function NumberChallengeScreen() {
       resetSaveState();
     }
   }, [game.status]);
+
+  // haptic feedback
+  useEffect(() => {
+    if (game.result === 'correct') haptics.success();
+    else if (game.result === 'wrong') haptics.error();
+    else if (game.result === 'timeout') haptics.warning();
+  }, [game.result, haptics]);
+
+  useEffect(() => {
+    if (game.status === 'finished') haptics.success();
+    else if (game.status === 'failed') haptics.error();
+  }, [game.status, haptics]);
 
   const config = NUMBER_LEVELS[game.difficulty];
   const question = game.questions[game.currentIndex];
