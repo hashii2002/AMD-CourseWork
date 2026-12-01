@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemoryGame, useMemoryGameActions } from '../../context/MemoryGameContext';
 import { useScores } from '../../context/ScoresContext';
-import { DIFFICULTY_CONFIG, getNextDifficulty } from '../../utils/memoryMatch';
+import { DIFFICULTY_CONFIG, getNextStep, getStageConfig  } from '../../utils/memoryMatch';
 import { GameTheme } from '../../constants/gameTheme';
 import MemoryCard from '../../components/memory/MemoryCard';
 import GameHeader from '../../components/memory/GameHeader';
@@ -48,18 +48,18 @@ export default function MemoryMatchScreen() {
   }, [game.status]);
 
   const config = DIFFICULTY_CONFIG[game.difficulty];
-  const nextDifficulty = getNextDifficulty(game.difficulty);
+  const stageConfig = getStageConfig(game.difficulty, game.stage);
+  const stageCount = config.stages.length;
+  const levelLabel = stageCount > 1 ? `${config.label} · Stage ${game.stage}/${stageCount}` : config.label;
 
-  const cardSize = Math.min(
-    MAX_CARD_SIZE,
-    Math.floor((width - SCREEN_PADDING * 2) / config.columns) - CARD_MARGIN * 2
-  );
+  const nextStep = getNextStep(game.difficulty, game.stage);
+  const isNextStage = nextStep !== null && nextStep.difficulty === game.difficulty;
+  const winTitle = nextStep === null ? 'You Mastered It!' : isNextStage ? 'Stage Complete!' : 'Level Complete!';
+  const nextLabel = isNextStage ? 'NEXT STAGE' : 'NEXT LEVEL';
+
+  const cardSize = Math.min(MAX_CARD_SIZE, Math.floor((width - SCREEN_PADDING * 2) / config.columns) - CARD_MARGIN * 2);
   const gridWidth = config.columns * (cardSize + CARD_MARGIN * 2);
-
-  const pairsFound = useMemo(
-    () => game.cards.filter((card) => card.isMatched).length / 2,
-    [game.cards]
-  );
+  const pairsFound = useMemo(() => game.cards.filter((card) => card.isMatched).length / 2,[game.cards]);
 
   // Haptic feedback
   const previousFlipped = useRef(0);
@@ -110,10 +110,10 @@ export default function MemoryMatchScreen() {
               seconds={game.seconds}
               pairsFound={pairsFound}
               totalPairs={config.pairs}
-              levelLabel={config.label}
-              timeLimit={config.timeLimit}
               mistakes={game.mistakes}
-              maxMistakes={config.maxMistakes}
+              levelLabel={levelLabel}
+              timeLimit={stageConfig.timeLimit}
+              maxMistakes={stageConfig.maxMistakes}
             />
 
             {game.status === 'previewing' ? (
@@ -136,7 +136,7 @@ export default function MemoryMatchScreen() {
 
             {game.status !== 'previewing' ? (
               <View style={styles.actions}>
-                <TouchableOpacity style={styles.actionButton} onPress={() => startGame(game.difficulty)}>
+                <TouchableOpacity style={styles.actionButton} onPress={() => startGame(game.difficulty, game.stage)}>
                   <Ionicons name="refresh" size={18} color={colors.text} />
                   <Text style={styles.actionText}>Restart</Text>
                 </TouchableOpacity>
@@ -158,14 +158,16 @@ export default function MemoryMatchScreen() {
         seconds={game.seconds}
         pairsFound={pairsFound}
         totalPairs={config.pairs}
-        hasNext={nextDifficulty !== null}
         saveState={saveState}
         saveError={saveError}
         onRetrySave={retrySave}
-        onNext={() => nextDifficulty && startGame(nextDifficulty)}
-        onRetry={() => startGame(game.difficulty)}
         onHome={handleHome}
         difficulty={game.difficulty}
+        hasNext={nextStep !== null}
+        winTitle={winTitle}
+        nextLabel={nextLabel}
+        onNext={() => nextStep && startGame(nextStep.difficulty, nextStep.stage)}
+        onRetry={() => startGame(game.difficulty, game.stage)}
       />
     </LinearGradient>
   );

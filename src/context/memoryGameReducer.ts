@@ -1,8 +1,10 @@
 import { Card, Difficulty, MemoryGameState } from '../types/memoryMatch';
-import { DIFFICULTY_CONFIG, allMatched, calculateScore, isMatch } from '../utils/memoryMatch';
+import {
+  DIFFICULTY_CONFIG, allMatched, calculateScore, getStageConfig, isMatch,
+} from '../utils/memoryMatch';
 
 export type MemoryGameAction =
-  | { type: 'START'; difficulty: Difficulty; cards: Card[] }
+  | { type: 'START'; difficulty: Difficulty; stage: number; cards: Card[] }
   | { type: 'END_PREVIEW' }
   | { type: 'FLIP_CARD'; cardId: number }
   | { type: 'RESOLVE_FLIPPED' }
@@ -12,6 +14,7 @@ export type MemoryGameAction =
 export const initialMemoryGameState: MemoryGameState = {
   status: 'idle',
   difficulty: 'easy',
+  stage: 1,
   cards: [],
   flippedIds: [],
   moves: 0,
@@ -32,6 +35,7 @@ export function memoryGameReducer(
         ...initialMemoryGameState,
         status: showPreview ? 'previewing' : 'playing',
         difficulty: action.difficulty,
+        stage: action.stage,
         cards: action.cards.map((card) => ({ ...card, isFlipped: showPreview })),
       };
     }
@@ -81,7 +85,7 @@ export function memoryGameReducer(
       );
 
       const mistakes = matched ? state.mistakes : state.mistakes + 1;
-      const { maxMistakes } = DIFFICULTY_CONFIG[state.difficulty];
+      const { maxMistakes } = getStageConfig(state.difficulty, state.stage);
       const outOfLives = maxMistakes !== null && mistakes >= maxMistakes;
 
       if (allMatched(cards)) {
@@ -95,6 +99,7 @@ export function memoryGameReducer(
             moves: state.moves,
             seconds: state.seconds,
             difficulty: state.difficulty,
+            stage: state.stage,
           }),
         };
       }
@@ -110,7 +115,7 @@ export function memoryGameReducer(
       if (state.status !== 'playing') return state;
 
       const seconds = state.seconds + 1;
-      const { timeLimit } = DIFFICULTY_CONFIG[state.difficulty];
+      const { timeLimit } = getStageConfig(state.difficulty, state.stage);
 
       if (timeLimit !== null && seconds >= timeLimit) {
         return { ...state, seconds, status: 'failed', failReason: 'time' };

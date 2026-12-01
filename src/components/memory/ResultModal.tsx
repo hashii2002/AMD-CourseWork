@@ -27,6 +27,8 @@ type Props = {
   saveError: string;
   onRetrySave: () => void;
   difficulty: Difficulty;
+  winTitle: string;
+  nextLabel: string;
 };
 
 function ResultStat({ label, value }: { label: string; value: string }) {
@@ -38,12 +40,10 @@ function ResultStat({ label, value }: { label: string; value: string }) {
   );
 }
 
-function getContent(outcome: Outcome, hasNext: boolean) {
+function getContent(outcome: Outcome, hasNext: boolean, winTitle: string) {
   switch (outcome) {
     case 'won':
-      return hasNext
-        ? { emoji: '🎉', title: 'Level Complete!' }
-        : { emoji: '🏆', title: 'You Mastered It!' };
+      return { emoji: hasNext ? '🎉' : '🏆', title: winTitle };
     case 'time':
       return { emoji: '⏰', title: "Time's Up!" };
     case 'lives':
@@ -53,10 +53,10 @@ function getContent(outcome: Outcome, hasNext: boolean) {
 
 export default function ResultModal({
   visible, outcome, score, moves, seconds, pairsFound, totalPairs, difficulty,
-  hasNext,  saveState, saveError, onRetrySave, onNext, onRetry, onHome,
+  hasNext, winTitle, nextLabel, saveState, saveError, onRetrySave, onNext, onRetry, onHome,
 }: Props) {
   const won = outcome === 'won';
-  const { emoji, title } = getContent(outcome, hasNext);
+  const { emoji, title } = getContent(outcome, hasNext, winTitle);
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onHome}>
@@ -81,7 +81,7 @@ export default function ResultModal({
           </View>
           
           {won ? <SaveStatus state={saveState} error={saveError} onRetry={onRetrySave} /> : null}
-          {won && hasNext ? <GameButton title="NEXT LEVEL" onPress={onNext} /> : null}
+          {won && hasNext ? <GameButton title={nextLabel} onPress={onNext} /> : null}
           {!won ? <GameButton title="TRY AGAIN" onPress={onRetry} /> : null}
 
           {won ? (

@@ -4,7 +4,7 @@ import { DIFFICULTY_CONFIG, createDeck, isMatch } from '../utils/memoryMatch';
 import { initialMemoryGameState, memoryGameReducer } from './memoryGameReducer';
 
 type MemoryGameActions = {
-  startGame: (difficulty: Difficulty) => void;
+  startGame: (difficulty: Difficulty, stage?: number) => void;
   flipCard: (cardId: number) => void;
   resetGame: () => void;
 };
@@ -48,8 +48,8 @@ export function MemoryGameProvider({ children }: { children: React.ReactNode }) 
     return () => clearTimeout(timeoutId);
   }, [state.status, state.flippedIds, state.cards]);
 
-  const startGame = useCallback((difficulty: Difficulty) => {
-    dispatch({ type: 'START', difficulty, cards: createDeck(difficulty) });
+    const startGame = useCallback((difficulty: Difficulty, stage: number = 1) => {
+    dispatch({ type: 'START', difficulty, stage, cards: createDeck(difficulty) });
   }, []);
 
   const flipCard = useCallback((cardId: number) => {

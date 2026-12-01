@@ -20,11 +20,27 @@ const OPTIONS: Option[] = [
 
 function buildHint(difficulty: Difficulty): string {
   const config = DIFFICULTY_CONFIG[difficulty];
+  const first = config.stages[0];
+  const last = config.stages[config.stages.length - 1];
   const parts = [`${config.pairs} pairs`];
 
+  if (config.stages.length > 1) parts.push(`${config.stages.length} stages`);
   if (config.previewSeconds > 0) parts.push(`${config.previewSeconds}s preview`);
-  if (config.maxMistakes !== null) parts.push(`${config.maxMistakes} lives`);
-  if (config.timeLimit !== null) parts.push(`${config.timeLimit}s limit`);
+
+  if (first.maxMistakes !== null && last.maxMistakes !== null) {
+    parts.push(
+      first.maxMistakes === last.maxMistakes
+        ? `${first.maxMistakes} lives`
+        : `${first.maxMistakes}→${last.maxMistakes} lives`
+    );
+  }
+  if (first.timeLimit !== null && last.timeLimit !== null) {
+    parts.push(
+      first.timeLimit === last.timeLimit
+        ? `${first.timeLimit}s limit`
+        : `${first.timeLimit}→${last.timeLimit}s limit`
+    );
+  }
   if (parts.length === 1) parts.push('relaxed');
 
   return parts.join(' · ');
