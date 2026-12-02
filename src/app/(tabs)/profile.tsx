@@ -9,17 +9,23 @@ import AuthInput from '../../components/auth/AuthInput';
 import GameButton from '../../components/auth/GameButton';
 import { useSettings } from '../../context/SettingsContext';
 import { playHaptic } from '../../utils/haptics';
+import { playSound } from '../../utils/sounds';
 
 const { colors } = GameTheme;
 
 export default function ProfileScreen() {
   const { user, logout, updateName, deleteAccount } = useAuth();
 
-  const { hapticsEnabled, setHapticsEnabled } = useSettings();
+  const { hapticsEnabled, setHapticsEnabled, soundEnabled, setSoundEnabled  } = useSettings();
 
   const handleToggleHaptics = (value: boolean) => {
     setHapticsEnabled(value);
     if (value) playHaptic('success');
+  };
+
+  const handleToggleSound = (value: boolean) => {
+    setSoundEnabled(value);
+    if (value) void playSound('match'); 
   };
 
   // Edit name state
@@ -139,6 +145,22 @@ export default function ProfileScreen() {
           <Switch
             value={hapticsEnabled}
             onValueChange={handleToggleHaptics}
+            trackColor={{ false: '#3A3A5C', true: colors.primary }}
+            thumbColor="#FFFFFF"
+          />
+        </View>
+
+        <View style={styles.settingRow}>
+          <View style={styles.settingInfo}>
+            <Ionicons name="volume-high-outline" size={22} color={colors.accent} />
+            <View style={styles.settingText}>
+              <Text style={styles.settingTitle}>Sound effects</Text>
+              <Text style={styles.settingHint}>Play sounds during games</Text>
+            </View>
+          </View>
+          <Switch
+            value={soundEnabled}
+            onValueChange={handleToggleSound}
             trackColor={{ false: '#3A3A5C', true: colors.primary }}
             thumbColor="#FFFFFF"
           />

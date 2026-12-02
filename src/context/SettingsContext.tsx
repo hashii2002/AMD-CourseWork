@@ -5,13 +5,16 @@ const STORAGE_KEY = 'mindquest:settings';
 
 type SettingsContextType = {
   hapticsEnabled: boolean;
+  soundEnabled: boolean;
   setHapticsEnabled: (value: boolean) => Promise<void>;
+  setSoundEnabled: (value: boolean) => Promise<void>;
 };
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
 
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [hapticsEnabled, setHapticsEnabledState] = useState(true);
+  const [soundEnabled, setSoundEnabledState] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -22,9 +25,8 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         if (!raw || cancelled) return;
 
         const parsed = JSON.parse(raw);
-        if (typeof parsed.hapticsEnabled === 'boolean') {
-          setHapticsEnabledState(parsed.hapticsEnabled);
-        }
+        if (typeof parsed.hapticsEnabled === 'boolean') setHapticsEnabledState(parsed.hapticsEnabled);
+        if (typeof parsed.soundEnabled === 'boolean') setSoundEnabledState(parsed.soundEnabled);
       } catch (e) {
         console.warn('[settings] load failed', e);
       }
@@ -35,18 +37,33 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const setHapticsEnabled = useCallback(async (value: boolean) => {
-    setHapticsEnabledState(value);
+  const persist = useCallback(async (next: { hapticsEnabled: boolean; soundEnabled: boolean }) => {
     try {
-      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ hapticsEnabled: value }));
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     } catch (e) {
       console.warn('[settings] save failed', e);
     }
   }, []);
 
+  const setHapticsEnabled = useCallback(
+    async (value: boolean) => {
+      setHapticsEnabledState(value); 
+      await persist({ hapticsEnabled: value, soundEnabled });
+    },
+    [persist, soundEnabled]
+  );
+
+  const setSoundEnabled = useCallback(
+    async (value: boolean) => {
+      setSoundEnabledState(value);
+      await persist({ hapticsEnabled, soundEnabled: value });
+    },
+    [persist, hapticsEnabled]
+  );
+
   const value = useMemo(
-    () => ({ hapticsEnabled, setHapticsEnabled }),
-    [hapticsEnabled, setHapticsEnabled]
+    () => ({ hapticsEnabled, soundEnabled, setHapticsEnabled, setSoundEnabled }),
+    [hapticsEnabled, soundEnabled, setHapticsEnabled, setSoundEnabled]
   );
 
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
