@@ -199,7 +199,6 @@ npm install
    - Fields: `game` (Ascending), `difficulty` (Ascending), `score` (Descending)
    - Query scope: Collection
 
-   (The same definition is in [`firestore.indexes.json`](firestore.indexes.json).)
 
 ### 3. Environment variables
 Copy `.env.example` to `.env` and fill in your Firebase values:
