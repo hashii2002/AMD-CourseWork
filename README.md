@@ -287,4 +287,4 @@ The `preview` profile in [`eas.json`](eas.json) uses `buildType: "apk"`, so the 
 
 ## 📄 License
 
-Created for academic purposes as part of the ITS 2127 coursework.
+Created for academic purposes as part of the ITS 2127 (Mobile Aplication Development) coursework.
