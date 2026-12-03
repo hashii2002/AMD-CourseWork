@@ -279,8 +279,7 @@ The `preview` profile in [`eas.json`](eas.json) uses `buildType: "apk"`, so the 
 
 ## 🎨 Credits
 
-- **Sound effects** were generated programmatically for this project (no third-party audio).
-- **Game card images:** `ADD THE SOURCE AND LICENSE OF YOUR IMAGES HERE`
+- **Game card images** (`assets/images/games/`): AI-generated artwork created for this project using `Gemini`.
 - Icons from [Ionicons](https://ionic.io/ionicons) via `@expo/vector-icons`.
 
 ---
